@@ -62,6 +62,10 @@ export class ImageHandler {
         case 'gif':
           contentType = 'image/gif'
           break
+        case 'avif':
+        case 'heif':
+          contentType = 'image/avif'
+          break
         case 'input':
           break
         default:
@@ -194,6 +198,14 @@ export class ImageHandler {
         options.lossless = true
       }
       await image.webp(options)
+    } else if (fm === 'avif') {
+      const options = {
+        quality: quality
+      }
+      if ('lossless' in edits && edits.lossless.processedValue === true) {
+        options.lossless = true
+      }
+      image.avif(options)
     } else {
       await image.toFormat(edits.fm)
     }
