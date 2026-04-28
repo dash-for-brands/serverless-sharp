@@ -4,7 +4,7 @@ This is a forked repository. The original uses an unsupported version of Node. O
 
 1. `npm ci`
 2. `cp settings.example.yml settings.yml`
-3. Configure settings.yml file
+3. Configure settings.yml file (you can copy the settings from the deployed Lambda, e.g. https://eu-west-1.console.aws.amazon.com/lambda/home?region=eu-west-1#/functions/dash-sharp-for-transformations-stag-index?tab=code)
 4. Configure the service name in serverless.yml (this is no longer configurable in the settings.yml file) 
 5. Ensure you have AWS CLI configured on your machine with a role that has permission to create all the infrastructure required to deploy the lambda (likely an admin role).
 6. Run `sls deploy --aws-profile=ROLE_WITH_SUFFICIENT_PERMISSIONS --stage=STAGE_FROM_SETTINGS_TO_DEPLOY --param='settings=settings.yml'`
