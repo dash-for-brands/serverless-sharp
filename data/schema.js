@@ -1128,6 +1128,7 @@ export const schema = {
             'png',
             'png8',
             'png32',
+            'avif',
             'webp',
             'webm'
           ]
@@ -1368,6 +1369,7 @@ export const schema = {
       ],
       default: false,
       depends: [
+        'fm=avif',
         'fm=webp',
         'fm=jxr'
       ],
@@ -2016,6 +2018,7 @@ export const schema = {
       ],
       default: 75,
       depends: [
+        'fm=avif',
         'fm=jpg',
         'fm=pjpg',
         'fm=webp',

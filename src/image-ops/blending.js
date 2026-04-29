@@ -1,4 +1,4 @@
-import * as axios from 'axios'
+import axios from 'axios'
 
 export const apply = async (image, edits) => {
   if (edits.blend.processedValue) {
@@ -14,8 +14,8 @@ export const apply = async (image, edits) => {
 export const blend = async (image, url) => {
   const compositeInput = (await axios({
     url: url,
-    responseType: "arraybuffer"
-  })).data;
+    responseType: 'arraybuffer'
+  })).data
 
-  image.composite([{input: compositeInput, tile: true}])
+  image.composite([{ input: compositeInput, tile: true }])
 }

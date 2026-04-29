@@ -24,7 +24,7 @@ layers:
     package:
       include:
         - node_modules/**
-    description: sharp@0.27.2
+    description: sharp@0.34.5
     compatibleRuntimes:
       - nodejs20.x
     licenseInfo: Apache License 2.0

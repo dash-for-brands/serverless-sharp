@@ -57,21 +57,21 @@ export class ImageRequest {
     }
   }
 
-  async getOriginalImageFromUrl(sourceUrl) {
+  async getOriginalImageFromUrl (sourceUrl) {
     return new Promise((resolve, reject) => {
       const request = https.get(new URL(sourceUrl), (res) => {
-        let contentBuffer = []
+        const contentBuffer = []
         let totalBytesInBuffer = 0
         res.on('data', (chunk) => {
           contentBuffer.push(chunk)
           totalBytesInBuffer += chunk.length
-        });
+        })
         res.on('end', () => {
-          if(res.statusCode === 200) {
+          if (res.statusCode === 200) {
             resolve({
               Body: Buffer.concat(contentBuffer, totalBytesInBuffer),
-              ContentType: res.headers["content-type"],
-              CacheControl: res.headers["cache-control"]
+              ContentType: res.headers['content-type'],
+              CacheControl: res.headers['cache-control']
             })
           } else {
             reject(new ImageDownloadException(res.statusCode, res.statusMessage))
@@ -79,14 +79,14 @@ export class ImageRequest {
         })
       })
       request.on('error', function (e) {
-        console.error('Error while downloading source image: ' + e.message);
-        reject(e);
-      });
-      request.end();
+        console.error('Error while downloading source image: ' + e.message)
+        reject(e)
+      })
+      request.end()
     })
   }
 
-  async getOriginalImageFromS3() {
+  async getOriginalImageFromS3 () {
     const s3 = new S3Client()
     const command = new GetObjectCommand({
       Bucket: this.bucket,
@@ -156,7 +156,11 @@ export class ImageRequest {
     }
     const image = Sharp(this.originalImageBody)
     const metadata = await image.metadata()
-    qp.fm = metadata.format.toLowerCase() === 'jpeg' ? 'jpg' : metadata.format.toLowerCase()
+    const metadataFormat = metadata.format.toLowerCase()
+    qp.fm = metadataFormat === 'jpeg' ? 'jpg' : metadataFormat
+    if (qp.fm === 'heif') {
+      qp.fm = 'avif'
+    }
     return qp
   }
 }

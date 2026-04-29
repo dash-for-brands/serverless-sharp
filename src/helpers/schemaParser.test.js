@@ -46,6 +46,23 @@ describe('Tests for schema validation', () => {
     expect(validatedSchema.q.passed).toEqual(true)
   })
 
+  test('Test valid with avif', () => {
+    const request = {
+      q: 62,
+      fm: 'avif',
+      lossless: 'true'
+    }
+    const schema = schemaParser.getSchemaForQueryParams(request)
+    const validatedSchema = schemaParser.normalizeAndValidateSchema(schema, request)
+
+    expect(validatedSchema.q.processedValue).toEqual(62)
+    expect(validatedSchema.q.implicit).toEqual(false)
+    expect(validatedSchema.q.passed).toEqual(true)
+    expect(validatedSchema.lossless.processedValue).toEqual(true)
+    expect(validatedSchema.lossless.implicit).toEqual(false)
+    expect(validatedSchema.lossless.passed).toEqual(true)
+  })
+
   test('Test valid', () => {
     const request = {
       f: 'png',

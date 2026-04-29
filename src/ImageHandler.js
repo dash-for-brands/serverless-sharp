@@ -5,6 +5,13 @@ import { ImageRequest } from './ImageRequest.js'
 import * as imageOps from './image-ops/index.js'
 import { UnhandleableImageException } from './errors/UnhandleableImageException.js'
 
+const AVIF_DEFAULT_OPTIONS = {
+  effort: 4,
+  chromaSubsampling: '4:2:0'
+}
+
+const chromaSubsamplingForAvif = (value) => value === 444 ? '4:4:4' : '4:2:0'
+
 export class ImageHandler {
   /**
    * @param {ImageRequest} request
@@ -73,21 +80,21 @@ export class ImageHandler {
       }
     }
 
-    const uploadStatusCode = this.request.destUrl ? await this.uploadImage(this.request.destUrl, bufferImage, contentType) : undefined;
+    const uploadStatusCode = this.request.destUrl ? await this.uploadImage(this.request.destUrl, bufferImage, contentType) : undefined
 
     return {
       CacheControl: originalImageObject.CacheControl,
-      Body: this.shouldReturnEmptyBody(uploadStatusCode) ? "" : bufferImage.toString('base64'),
+      Body: this.shouldReturnEmptyBody(uploadStatusCode) ? '' : bufferImage.toString('base64'),
       ContentType: contentType,
       ContentLength: Buffer.byteLength(bufferImage, 'base64')
     }
   }
 
-  shouldReturnEmptyBody(uploadResult) {
-    return uploadResult === 200;
+  shouldReturnEmptyBody (uploadResult) {
+    return uploadResult === 200
   }
 
-  async uploadImage(destUrl, bufferImage, contentType) {
+  async uploadImage (destUrl, bufferImage, contentType) {
     return new Promise((resolve, reject) => {
       const options = {
         method: 'PUT',
@@ -95,17 +102,17 @@ export class ImageHandler {
           'Content-Type': contentType,
           'Content-Length': Buffer.byteLength(bufferImage)
         }
-      };
+      }
       const request = https.request(new URL(destUrl), options, (response) => {
-        resolve(response.statusCode);
-      });
+        resolve(response.statusCode)
+      })
       request.on('error', function (e) {
-        console.error('Error while uploading image: ' + e.message);
-        reject(e);
-      });
-      request.write(bufferImage);
-      request.end();
-    });
+        console.error('Error while uploading image: ' + e.message)
+        reject(e)
+      })
+      request.write(bufferImage)
+      request.end()
+    })
   }
 
   /**
@@ -166,8 +173,10 @@ export class ImageHandler {
 
     if (autoVals.includes('format')) {
       if (headers && 'Accept' in headers && fm !== 'gif' && fm !== 'svg') {
-        // If the browser supports webp, use webp for everything but gifs and svgs
-        if (headers.Accept.indexOf('image/webp') !== -1) {
+        // Prefer the most efficient browser-supported format for everything but gifs and svgs.
+        if (headers.Accept.indexOf('image/avif') !== -1) {
+          fm = 'avif'
+        } else if (headers.Accept.indexOf('image/webp') !== -1) {
           fm = 'webp'
         }
       }
@@ -181,31 +190,35 @@ export class ImageHandler {
           mozjpeg: true
         })
       } else {
-        await image.flatten({background: {r:255,g:255,b:255}}).jpeg({
+        await image.flatten({ background: { r: 255, g: 255, b: 255 } }).jpeg({
           quality: quality,
           trellisQuantisation: true
         })
       }
     } else if (fm === 'png') {
-        await image.png({
-          quality: quality
-        })
-    } else if (fm === 'webp') {
-      const options = {
+      await image.png({
         quality: quality
-      }
-      if ('lossless' in edits && edits.lossless === 'true') {
-        options.lossless = true
-      }
-      await image.webp(options)
-    } else if (fm === 'avif') {
+      })
+    } else if (fm === 'webp') {
       const options = {
         quality: quality
       }
       if ('lossless' in edits && edits.lossless.processedValue === true) {
         options.lossless = true
       }
-      image.avif(options)
+      await image.webp(options)
+    } else if (fm === 'avif') {
+      const options = {
+        ...AVIF_DEFAULT_OPTIONS,
+        quality: quality,
+        chromaSubsampling: chromaSubsamplingForAvif(edits.chromasub.processedValue)
+      }
+      if ('lossless' in edits && edits.lossless.processedValue === true) {
+        options.lossless = true
+        delete options.quality
+        delete options.chromaSubsampling
+      }
+      await image.avif(options)
     } else {
       await image.toFormat(edits.fm)
     }

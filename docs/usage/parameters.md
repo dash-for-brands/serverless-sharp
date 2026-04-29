@@ -16,7 +16,7 @@ normal images. Transforms can be appended to the filename as query parameters.
 
 ## `fm` - output format 
 
-Can be one of: `webp`, `png`, `jpeg`, `tiff`
+Can be one of: `avif`, `webp`, `png`, `jpeg`, `tiff`
 
 ## `w` - width
 
@@ -84,7 +84,8 @@ Can be a comma separated combination of: `compress`, `format`
 
 ### `auto=format`
 If `auto` includes format, the service will try to determine the ideal format to convert the image to. The rules are:
-- If the browser supports it, everything except for gifs is returned as webp
+- If the browser supports AVIF, everything except for gifs is returned as AVIF
+- If the browser supports WebP, everything except for gifs is returned as WebP
 - If a png is requested and that png has no alpha channel, it will be returned as a jpeg
 
 ### `auto=compress`
